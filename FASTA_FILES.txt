@@ -1,52 +1,53 @@
-Current sampled FASTA files (paths relative to data/genomes/):
+Current sampled FASTA files and their bacterial genome names
+(paths relative to data/genomes/):
 
-1280.39512.fna
-1282.6561.fna
-1307.7841.fna
-1311.6183.fna
-1313.45060.fna
-1334.358.fna
-1349.30.fna
-1351.10133.fna
-1352.18063.fna
-1463164.308.fna
-1494075.166.fna
-1496.33649.fna
-1620419.66.fna
-1717.788.fna
-1733.7295.fna
-180434.90.fna
-192955.113.fna
-195.2400.fna
-197.25621.fna
-208224.527.fna
-244366.1345.fna
-286783.675.fna
-287.34439.fna
-28901.24313.fna
-299766.54.fna
-470.16311.fna
-48296.134.fna
-485.17707.fna
-487.4457.fna
-54388.365.fna
-546.2394.fna
-548.62.fna
-550.4602.fna
-562.144637.fna
-571.2010.fna
-573.12900.fna
-574.66.fna
-584.3350.fna
-590.13027.fna
-59201.4131.fna
-611.69.fna
-615.3191.fna
-61645.909.fna
-623.776.fna
-624.3461.fna
-715.92.fna
-72407.236.fna
-817.2860.fna
-90370.5472.fna
-90371.5480.fna
+1280.39512.fna: Staphylococcus aureus 01 12
+1282.6561.fna: Staphylococcus epidermidis 1D-355
+1307.7841.fna: Streptococcus suis 00-3638-4B
+1311.6183.fna: Streptococcus agalactiae 1D-370
+1313.45060.fna: Streptococcus pneumoniae 1D-408
+1334.358.fna: Streptococcus dysgalactiae 1D-316
+1349.30.fna: Streptococcus uberis PE1
+1351.10133.fna: Enterococcus faecalis 1603244
+1352.18063.fna: Enterococcus faecium 1603019
+1463164.308.fna: Klebsiella quasipneumoniae subsp. similipneumoniae JBABADF-19-0072
+1494075.166.fna: Mycobacterium tuberculosis complex sp. 10162/04
+1496.33649.fna: Clostridioides difficile 20121128
+1620419.66.fna: Salmonella enterica subsp. enterica serovar Typhimurium var. 5- strain CVM N29315
+1717.788.fna: Corynebacterium diphtheriae 02-0322
+1733.7295.fna: Mycobacterium tuberculosis 00-R0223
+180434.90.fna: Morganella morganii subsp. morganii JBABAHA-19-0024
+192955.113.fna: Salmonella enterica subsp. enterica serovar Kentucky strain CVM N29363
+195.2400.fna: Campylobacter coli strain 138449
+197.25621.fna: Campylobacter jejuni ERR2197390
+208224.527.fna: Enterobacter kobei JBAGAAD-19-0078
+244366.1345.fna: Klebsiella variicola 1D-194
+286783.675.fna: Salmonella enterica subsp. enterica serovar Indiana 12ESS146
+287.34439.fna: Pseudomonas aeruginosa 1D-240
+28901.24313.fna: Salmonella enterica 003_2014
+299766.54.fna: Enterobacter hormaechei subsp. steigerwaltii
+470.16311.fna: Acinetobacter baumannii 102_an
+48296.134.fna: Acinetobacter pittii strain St-10592-91
+485.17707.fna: Neisseria gonorrhoeae 08-046
+487.4457.fna: Neisseria meningitidis NIID419
+54388.365.fna: Salmonella enterica subsp. enterica serovar Paratyphi A 1964
+546.2394.fna: Citrobacter freundii 121966
+548.62.fna: Enterobacter aerogenes strain 28944
+550.4602.fna: Enterobacter cloacae 100546
+562.144637.fna: Escherichia coli
+571.2010.fna: Klebsiella oxytoca 132161
+573.12900.fna: Klebsiella pneumoniae 1
+574.66.fna: Klebsiella pneumoniae subsp. ozaenae JBABADF-19-0049
+584.3350.fna: Proteus mirabilis 123547
+590.13027.fna: Salmonella enterica SRR1177265
+59201.4131.fna: Salmonella enterica subsp. enterica 0507H39181
+611.69.fna: Salmonella enterica subsp. enterica serovar Heidelberg strain CVM N29307
+615.3191.fna: Serratia marcescens 107019
+61645.909.fna: Enterobacter asburiae JBABADF-19-0122
+623.776.fna: Shigella flexneri strain 4028STDY6274921 strain H082480242
+624.3461.fna: Shigella sonnei 01_0075
+715.92.fna: Actinobacillus pleuropneumoniae strain MIDG2249
+72407.236.fna: Klebsiella pneumoniae subsp. pneumoniae 1747
+817.2860.fna: Bacteroides fragilis BJH_1
+90370.5472.fna: Salmonella enterica subsp. enterica serovar Typhi 1003
+90371.5480.fna: Salmonella enterica subsp. enterica serovar Typhimurium 10055_3
