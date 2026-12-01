@@ -16,6 +16,8 @@ ResiScan compares a bacterial nucleotide sequence against a local collection of 
 
 > 💻 **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
 
+> 🐍 **This project was made with the Python Programming langauge**
+
 <a id="how-it-works"></a>
 ## ⚙️ How it works
 
@@ -96,6 +98,7 @@ The program uses the configured query sequence and local reference/data files, t
 | `test_data/` | Example query FASTA (E.coli)|
 | `data/genomes/` | Reference genome FASTA files |
 | `data/PATRIC_genomes_AMR.txt` | Local PATRIC AMR records (not tracked by Git) |
+| `FASTA_FILES.txt` | Current sampled FASTA files and their bacterial genome names |
 | `fetch_patric.py` | Helper script for downloading representative reference genomes |
 | `clean_old_downloads.py` | Lists or removes genome FASTA files outside the selected reference sample |
 
