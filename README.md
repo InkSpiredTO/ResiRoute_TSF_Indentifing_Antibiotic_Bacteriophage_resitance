@@ -10,9 +10,9 @@
 
 ResiScan compares a bacterial nucleotide sequence against a local collection of reference genomes with **BLAST**, identifies the best-matching organism, and displays the antibiotic resistance records associated with that organism in the PATRIC AMR table.
 
-> 🌸 **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
+> 💻 **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
 
-## 🟣 How it works
+## ⚙️ How it works
 
 ```text
 Query FASTA
@@ -46,7 +46,7 @@ The report includes the phenotype and the recorded measurement/unit when availab
 
 The bacterial-identification and antibiotic-resistance lookup workflow is implemented. Despite the repository name, bacteriophage-resistance analysis is not implemented yet. The query FASTA path is currently configured in [`main.py`](main.py) as `test_data/GCA_000008865.2_ASM886v2_genomic.fna`; interactive sequence entry or a command-line input option is not implemented yet.
 
-## 🔹 Requirements
+## ✅ Requirements
 
 - Python 3.9+
 - [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov/doc/blast-help/downloadblastdata.html) command-line tools: `makeblastdb` and `blastn`
@@ -69,7 +69,7 @@ blastn -version
 
 The AMR table is a local data file and is ignored by Git; it is not included in this repository. Provide the table at the path above before running the program.
 
-## 🟣 Run
+## 🏁 Run
 
 From the repository root:
 
@@ -79,7 +79,7 @@ python main.py
 
 The program uses the configured query sequence and local reference/data files, then prints the identified organism and its matching AMR records.
 
-## 🔹 Project layout
+## 📋 Project layout
 
 | Path | Purpose |
 | --- | --- |
