@@ -1,10 +1,93 @@
-# ResiScan: Antibiotic and Bacteriophage Resistance Detection
+# ResiScan
 
-ResiScan identifies a bacterial sequence using BLAST reference genomes, then reports matching antibiotic resistance measurements from the PATRIC AMR dataset.
+### From bacterial sequence to antibiotic-resistance profile
 
-## Public repository safety
+ResiScan compares a bacterial nucleotide sequence against a local collection of reference genomes with **BLAST**, identifies the best-matching organism, and displays the antibiotic resistance records associated with that organism in the PATRIC AMR table.
 
-- This project has no required API keys or hosted API credentials.
-- Do not commit `.env` files, private keys, tokens, passwords, or personal data.
-- The PATRIC AMR table and downloaded genome data are local data sources and are excluded by [.gitignore](.gitignore).
-- Keep generated Python caches and virtual environments out of commits.
+> **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
+
+## How it works
+
+```text
+Query FASTA
+    │
+    ▼
+BLAST search against local reference genomes
+    │
+    ▼
+Best organism match (query coverage, then bit score)
+    │
+    ▼
+Match organism name to PATRIC AMR records
+    │
+    ▼
+Antibiotic, phenotype, and measurement report
+```
+
+For each reference genome, ResiScan reads its organism name from the FASTA header. It combines the reference files for a BLAST search, ranks matching organisms by covered query bases and then bit score, and uses the resulting organism name to look up antibiotic records. Repeated identical result combinations are shown once.
+
+Example output:
+
+```text
+Escherichia coli
+amikacin :Susceptible (measurement and unit)
+ampicillin :Resistant (measurement and unit)
+```
+
+The report includes the phenotype and the recorded measurement/unit when available. Missing fields are labelled `Not reported`.
+
+## Current status
+
+The bacterial-identification and antibiotic-resistance lookup workflow is implemented. Despite the repository name, bacteriophage-resistance analysis is not implemented yet. The query FASTA path is currently configured in [`main.py`](main.py) as `test_data/GCA_000008865.2_ASM886v2_genomic.fna`; interactive sequence entry or a command-line input option is not implemented yet.
+
+## Requirements
+
+- Python 3.9+
+- [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov/doc/blast-help/downloadblastdata.html) command-line tools: `makeblastdb` and `blastn`
+- Python package: `pandas`
+- Reference FASTA files under `data/genomes/`
+- PATRIC AMR tab-separated table at `data/PATRIC_genomes_AMR.txt`
+
+Install the Python dependency:
+
+```bash
+python -m pip install pandas
+```
+
+Make sure both BLAST+ commands are available on your `PATH`:
+
+```bash
+makeblastdb -version
+blastn -version
+```
+
+The AMR table is a local data file and is ignored by Git; it is not included in this repository. Provide the table at the path above before running the program.
+
+## Run
+
+From the repository root:
+
+```bash
+python main.py
+```
+
+The program uses the configured query sequence and local reference/data files, then prints the identified organism and its matching AMR records.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `main.py` | BLAST-based identification and AMR report generation |
+| `test_data/` | Example query FASTA |
+| `data/genomes/` | Reference genome FASTA files |
+| `data/PATRIC_genomes_AMR.txt` | Local PATRIC AMR records (not tracked by Git) |
+| `fetch_patric.py` | Helper script for downloading representative reference genomes |
+| `clean_old_downloads.py` | Lists or removes genome FASTA files outside the selected reference sample |
+
+## Notes and limitations
+
+- Results depend on which reference genomes and AMR records are available locally.
+- AMR lookup is based on organism names in the table; records for a particular strain may not necessarily describe the query strain.
+- The displayed phenotype and measurement are database records, not a newly calculated probability or resistance score.
+- A missing BLAST match or missing organism AMR record is reported as an error rather than being presented as a successful result.
+- Avoid committing private credentials or local environment files. No API credentials are required by the current workflow.
