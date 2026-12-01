@@ -93,7 +93,7 @@ The program uses the configured query sequence and local reference/data files, t
 | Path | Purpose |
 | --- | --- |
 | `main.py` | BLAST-based identification and AMR report generation |
-| `test_data/` | Example query FASTA |
+| `test_data/` | Example query FASTA (E.coli)|
 | `data/genomes/` | Reference genome FASTA files |
 | `data/PATRIC_genomes_AMR.txt` | Local PATRIC AMR records (not tracked by Git) |
 | `fetch_patric.py` | Helper script for downloading representative reference genomes |
