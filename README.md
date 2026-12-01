@@ -1,10 +1,13 @@
 # 🧬💻 ResiScan 💻🧬
-<p align="center"> 🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸</p>
+<p align="center"> 🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸</p>
 
 <p align="center">
-  <img alt="Sequence matching" src="https://img.shields.io/badge/SEQUENCE%20MATCHING-14213D?style=for-the-badge">
-  <img alt="BLAST" src="https://img.shields.io/badge/BLAST-7B2CBF?style=for-the-badge">
-  <img alt="AMR profile" src="https://img.shields.io/badge/AMR%20PROFILE-F2A7C6?style=for-the-badge&labelColor=14213D">
+  <a href="#how-it-works"><img alt="How it works" src="https://img.shields.io/badge/HOW%20IT%20WORKS-14213D?style=for-the-badge"></a>
+  <a href="#current-status"><img alt="Current status" src="https://img.shields.io/badge/CURRENT%20STATUS-7B2CBF?style=for-the-badge"></a>
+  <a href="#requirements"><img alt="Requirements" src="https://img.shields.io/badge/REQUIREMENTS-F2A7C6?style=for-the-badge&labelColor=14213D"></a>
+  <a href="#run"><img alt="Run" src="https://img.shields.io/badge/RUN-14213D?style=for-the-badge"></a>
+  <a href="#project-layout"><img alt="Project layout" src="https://img.shields.io/badge/PROJECT%20LAYOUT-7B2CBF?style=for-the-badge"></a>
+  <a href="#notes-and-limitations"><img alt="Notes and limitations" src="https://img.shields.io/badge/NOTES%20AND%20LIMITATIONS-F2A7C6?style=for-the-badge&labelColor=14213D"></a>
 </p>
 
 ### 🧬 From bacterial sequence to antibiotic-resistance profile
@@ -13,6 +16,7 @@ ResiScan compares a bacterial nucleotide sequence against a local collection of 
 
 > 💻 **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
 
+<a id="how-it-works"></a>
 ## ⚙️ How it works
 
 ```text
@@ -43,10 +47,12 @@ ampicillin :Resistant (measurement and unit)
 
 The report includes the phenotype and the recorded measurement/unit when available. Missing fields are labelled `Not reported`.
 
+<a id="current-status"></a>
 ## 🌸 Current status
 
 The bacterial-identification and antibiotic-resistance lookup workflow is implemented. Despite the repository name, bacteriophage-resistance analysis is not implemented yet. The query FASTA path is currently configured in [`main.py`](main.py) as `test_data/GCA_000008865.2_ASM886v2_genomic.fna`; interactive sequence entry or a command-line input option is not implemented yet.
 
+<a id="requirements"></a>
 ## ✅ Requirements
 
 - Python 3.9+
@@ -70,6 +76,7 @@ blastn -version
 
 The AMR table is a local data file and is ignored by Git; it is not included in this repository. Provide the table at the path above before running the program.
 
+<a id="run"></a>
 ## 🏁 Run
 
 From the repository root:
@@ -80,6 +87,7 @@ python main.py
 
 The program uses the configured query sequence and local reference/data files, then prints the identified organism and its matching AMR records.
 
+<a id="project-layout"></a>
 ## 📋 Project layout
 
 | Path | Purpose |
@@ -91,6 +99,7 @@ The program uses the configured query sequence and local reference/data files, t
 | `fetch_patric.py` | Helper script for downloading representative reference genomes |
 | `clean_old_downloads.py` | Lists or removes genome FASTA files outside the selected reference sample |
 
+<a id="notes-and-limitations"></a>
 ## 🌸 Notes and limitations
 
 - Results depend on which reference genomes and AMR records are available locally.
