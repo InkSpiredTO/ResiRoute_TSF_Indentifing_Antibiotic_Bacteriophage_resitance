@@ -100,7 +100,7 @@ The program uses the configured query sequence and local reference/data files, t
 | `clean_old_downloads.py` | Lists or removes genome FASTA files outside the selected reference sample |
 
 <a id="notes-and-limitations"></a>
-## 🌸 Notes and limitations
+## 📝 Notes and limitations
 
 - Results depend on which reference genomes and AMR records are available locally.
 - AMR lookup is based on organism names in the table; records for a particular strain may not necessarily describe the query strain.
