@@ -1,12 +1,18 @@
 # ResiScan
 
-### From bacterial sequence to antibiotic-resistance profile
+<p align="center">
+  <img alt="Sequence matching" src="https://img.shields.io/badge/SEQUENCE%20MATCHING-14213D?style=for-the-badge">
+  <img alt="BLAST" src="https://img.shields.io/badge/BLAST-7B2CBF?style=for-the-badge">
+  <img alt="AMR profile" src="https://img.shields.io/badge/AMR%20PROFILE-F2A7C6?style=for-the-badge&labelColor=14213D">
+</p>
+
+### 🧬 From bacterial sequence to antibiotic-resistance profile
 
 ResiScan compares a bacterial nucleotide sequence against a local collection of reference genomes with **BLAST**, identifies the best-matching organism, and displays the antibiotic resistance records associated with that organism in the PATRIC AMR table.
 
-> **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
+> 🌸 **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
 
-## How it works
+## 🟣 How it works
 
 ```text
 Query FASTA
@@ -36,11 +42,11 @@ ampicillin :Resistant (measurement and unit)
 
 The report includes the phenotype and the recorded measurement/unit when available. Missing fields are labelled `Not reported`.
 
-## Current status
+## 🌸 Current status
 
 The bacterial-identification and antibiotic-resistance lookup workflow is implemented. Despite the repository name, bacteriophage-resistance analysis is not implemented yet. The query FASTA path is currently configured in [`main.py`](main.py) as `test_data/GCA_000008865.2_ASM886v2_genomic.fna`; interactive sequence entry or a command-line input option is not implemented yet.
 
-## Requirements
+## 🔹 Requirements
 
 - Python 3.9+
 - [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov/doc/blast-help/downloadblastdata.html) command-line tools: `makeblastdb` and `blastn`
@@ -63,7 +69,7 @@ blastn -version
 
 The AMR table is a local data file and is ignored by Git; it is not included in this repository. Provide the table at the path above before running the program.
 
-## Run
+## 🟣 Run
 
 From the repository root:
 
@@ -73,7 +79,7 @@ python main.py
 
 The program uses the configured query sequence and local reference/data files, then prints the identified organism and its matching AMR records.
 
-## Project layout
+## 🔹 Project layout
 
 | Path | Purpose |
 | --- | --- |
@@ -84,7 +90,7 @@ The program uses the configured query sequence and local reference/data files, t
 | `fetch_patric.py` | Helper script for downloading representative reference genomes |
 | `clean_old_downloads.py` | Lists or removes genome FASTA files outside the selected reference sample |
 
-## Notes and limitations
+## 🌸 Notes and limitations
 
 - Results depend on which reference genomes and AMR records are available locally.
 - AMR lookup is based on organism names in the table; records for a particular strain may not necessarily describe the query strain.
