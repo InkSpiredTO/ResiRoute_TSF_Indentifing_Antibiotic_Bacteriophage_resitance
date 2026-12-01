@@ -1,57 +1,138 @@
-import glob
-import os
+import re
 import subprocess
 import tempfile
-import pandas as pd
+from collections import defaultdict
+from pathlib import Path
 
-# 1. Configuration (Your original directory is only ever opened in read-only mode)
-fasta_dir = "data/genomes"
-query_fasta = "data/genomes"
-output_tsv = "blast_results.tsv"
 
-# Use "nucl" + "blastn" for DNA/RNA, or "prot" + "blastp" for proteins
-seq_type = "nucl"
-blast_cmd = "blastn"
-out_cols = "qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore"
+ROOT = Path(__file__).resolve().parent
+FASTA_DIR = ROOT / "data" / "genomes"
+QUERY_FASTA = ROOT / "test_data" / "GCA_000008865.2_ASM886v2_genomic.fna"
+FASTA_EXTENSIONS = {".fasta", ".fa", ".fna", ".faa", ".fas"}
 
-# 2. Run everything inside a temporary directory that auto-cleans up on exit
-with tempfile.TemporaryDirectory() as tmpdir:
-    combined_ref = os.path.join(tmpdir, "combined_references.fasta")
-    db_path = os.path.join(tmpdir, "temp_blast_db")
 
-    # Read from fasta_dir (read-only) and write combined copy to tmpdir
-    with open(combined_ref, "w") as outfile:
-        for filepath in glob.glob(os.path.join(fasta_dir, "*.f*a*")):
-            filename = os.path.basename(filepath)
-            with open(filepath, "r") as infile:
-                for line in infile:
-                    if line.startswith(">"):
-                        # Prepend filename so you can trace matches back to the original file
-                        outfile.write(f">{filename}|{line[1:]}")
-                    else:
-                        outfile.write(line)
+def _read_organism_name(fasta_path: Path) -> str:
+    with fasta_path.open() as fasta:
+        for line in fasta:
+            if line.startswith(">"):
+                match = re.search(r"\[([^|\]]+)\s*\|\s*[^]]+\]", line)
+                if match:
+                    return match.group(1).strip().strip('"').strip()
+                break
 
-    # Build the BLAST database inside tmpdir
-    subprocess.run([
-        "makeblastdb",
-        "-in", combined_ref,
-        "-dbtype", seq_type,
-        "-out", db_path
-    ], check=True)
+    raise ValueError(f"No organism annotation found in the first FASTA header: {fasta_path}")
 
-    # Run BLAST against the temporary database and save results to your working folder
-    subprocess.run([
-        blast_cmd,
-        "-query", query_fasta,
-        "-db", db_path,
-        "-out", output_tsv,
-        "-outfmt", f"6 {out_cols}",
-        "-evalue", "1e-5",
-        "-num_threads", "4"
-    ], check=True)
 
-# 3. Parse results (tmpdir and all intermediate files are now deleted)
-df = pd.read_csv(output_tsv, sep="\t", names=out_cols.split())
-df[["source_file", "subject_id"]] = df["sseqid"].str.split("|", n=1, expand=True)
+def _covered_bases(intervals: list[tuple[int, int]]) -> int:
+    if not intervals:
+        return 0
 
-print(df[["qseqid", "source_file", "subject_id", "pident", "evalue"]].head())
+    intervals.sort()
+    covered = 0
+    start, end = intervals[0]
+    for next_start, next_end in intervals[1:]:
+        if next_start <= end + 1:
+            end = max(end, next_end)
+        else:
+            covered += end - start + 1
+            start, end = next_start, next_end
+    return covered + end - start + 1
+
+
+def identify_bacteria(fasta_dir: Path = FASTA_DIR, query_fasta: Path = QUERY_FASTA) -> str:
+    if not fasta_dir.is_dir():
+        raise FileNotFoundError(f"Reference directory not found: {fasta_dir}")
+    if not query_fasta.is_file():
+        raise FileNotFoundError(f"Query FASTA not found: {query_fasta}")
+
+    fasta_files = sorted(
+        path
+        for path in fasta_dir.rglob("*")
+        if path.is_file() and path.suffix.lower() in FASTA_EXTENSIONS
+    )
+    if not fasta_files:
+        raise ValueError(f"No FASTA files found in {fasta_dir}")
+
+    organism_names = {path.name: _read_organism_name(path) for path in fasta_files}
+    out_columns = "qseqid sseqid pident length qstart qend bitscore"
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        combined_ref = tmp_path / "combined_references.fasta"
+        db_path = tmp_path / "reference_db"
+        results_path = tmp_path / "blast_results.tsv"
+
+        with combined_ref.open("w") as combined:
+            for fasta_path in fasta_files:
+                with fasta_path.open() as fasta:
+                    for line in fasta:
+                        stripped = line.strip()
+                        if not stripped:
+                            continue
+                        if stripped.startswith(">"):
+                            combined.write(f">{fasta_path.name}|{stripped[1:]}\n")
+                        else:
+                            combined.write(f"{stripped.upper()}\n")
+
+        subprocess.run(
+            [
+                "makeblastdb",
+                "-in",
+                str(combined_ref),
+                "-dbtype",
+                "nucl",
+                "-out",
+                str(db_path),
+            ],
+            check=True,
+        )
+        subprocess.run(
+            [
+                "blastn",
+                "-query",
+                str(query_fasta),
+                "-db",
+                str(db_path),
+                "-out",
+                str(results_path),
+                "-outfmt",
+                f"6 {out_columns}",
+                "-evalue",
+                "1e-5",
+                "-num_threads",
+                "4",
+            ],
+            check=True,
+        )
+
+        intervals_by_organism = defaultdict(lambda: defaultdict(list))
+        bitscores_by_organism = defaultdict(float)
+        with results_path.open() as results:
+            for line in results:
+                fields = line.split()
+                if not fields:
+                    continue
+                query_id, subject_id = fields[0], fields[1]
+                source_file = subject_id.split("|", 1)[0]
+                organism = organism_names[source_file]
+                query_start, query_end = sorted((int(fields[4]), int(fields[5])))
+                intervals_by_organism[organism][query_id].append(
+                    (query_start, query_end)
+                )
+                bitscores_by_organism[organism] += float(fields[6])
+
+    if not intervals_by_organism:
+        raise ValueError(f"No significant BLAST matches found for {query_fasta}")
+
+    def rank(organism: str) -> tuple[int, float, str]:
+        coverage = sum(
+            _covered_bases(intervals)
+            for intervals in intervals_by_organism[organism].values()
+        )
+        return coverage, bitscores_by_organism[organism], organism
+
+    return max(intervals_by_organism, key=rank)
+
+
+if __name__ == "__main__":
+    print(identify_bacteria())
