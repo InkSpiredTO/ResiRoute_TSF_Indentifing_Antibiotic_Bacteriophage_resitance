@@ -4,10 +4,13 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
+import pandas as pd
+
 
 ROOT = Path(__file__).resolve().parent
 FASTA_DIR = ROOT / "data" / "genomes"
 QUERY_FASTA = ROOT / "test_data" / "GCA_000008865.2_ASM886v2_genomic.fna"
+AMR_TABLE = ROOT / "data" / "PATRIC_genomes_AMR.txt"
 FASTA_EXTENSIONS = {".fasta", ".fa", ".fna", ".faa", ".fas"}
 
 
@@ -37,6 +40,105 @@ def _covered_bases(intervals: list[tuple[int, int]]) -> int:
             covered += end - start + 1
             start, end = next_start, next_end
     return covered + end - start + 1
+
+
+def _normalize_organism_name(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(name).lower()).strip()
+
+
+def _organism_name_matches(bacteria_name: str, genome_name: str) -> bool:
+    identified = _normalize_organism_name(bacteria_name)
+    genome = _normalize_organism_name(genome_name)
+    if not identified or not genome:
+        return False
+    if identified == genome:
+        return True
+    if identified in genome or genome in identified:
+        return True
+
+    # Match the binomial name even when one record contains a strain or subtype.
+    identified_parts = identified.split()
+    genome_parts = genome.split()
+    return (
+        len(identified_parts) >= 2
+        and len(genome_parts) >= 2
+        and identified_parts[:2] == genome_parts[:2]
+    )
+
+
+def get_amr_results(
+    bacteria_name: str, amr_table: Path = AMR_TABLE
+) -> list[dict[str, str]]:
+    amr_table = Path(amr_table)
+    if not amr_table.is_file():
+        raise FileNotFoundError(f"PATRIC AMR table not found: {amr_table}")
+
+    amr = pd.read_csv(amr_table, sep="\t", dtype=str, keep_default_na=False)
+    required_columns = {
+        "genome_name",
+        "antibiotic",
+        "resistant_phenotype",
+        "measurement",
+        "measurement_sign",
+        "measurement_value",
+        "measurement_unit",
+    }
+    missing_columns = required_columns.difference(amr.columns)
+    if missing_columns:
+        missing = ", ".join(sorted(missing_columns))
+        raise ValueError(f"PATRIC AMR table is missing required columns: {missing}")
+
+    matches = amr[
+        amr["genome_name"].apply(
+            lambda genome_name: _organism_name_matches(bacteria_name, genome_name)
+        )
+    ]
+    if matches.empty:
+        raise ValueError(
+            f"No PATRIC AMR records found for identified bacterium: {bacteria_name}"
+        )
+
+    results: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str]] = set()
+    for row in matches.itertuples(index=False):
+        antibiotic = str(row.antibiotic).strip()
+        phenotype = str(row.resistant_phenotype).strip() or "Not reported"
+
+        sign = str(row.measurement_sign).strip()
+        value = str(row.measurement_value).strip()
+        if not value:
+            value = str(row.measurement).strip()
+        measurement = f"{sign}{value}" if value else ""
+
+        unit = str(row.measurement_unit).strip()
+        if measurement and unit:
+            measurement = f"{measurement} {unit}"
+
+        if not antibiotic:
+            continue
+        key = (antibiotic, phenotype, measurement, unit)
+        if key in seen:
+            continue
+        seen.add(key)
+        results.append(
+            {
+                "antibiotic": antibiotic,
+                "phenotype": phenotype,
+                "measurement": measurement or "Not reported",
+            }
+        )
+
+    return sorted(results, key=lambda result: result["antibiotic"].lower())
+
+
+def format_amr_results(bacteria_name: str, amr_table: Path = AMR_TABLE) -> str:
+    results = get_amr_results(bacteria_name, amr_table)
+    lines = [bacteria_name]
+    lines.extend(
+        f"{result['antibiotic']} :{result['phenotype']} ({result['measurement']})"
+        for result in results
+    )
+    return "\n".join(lines)
 
 
 def identify_bacteria(fasta_dir: Path = FASTA_DIR, query_fasta: Path = QUERY_FASTA) -> str:
@@ -135,4 +237,5 @@ def identify_bacteria(fasta_dir: Path = FASTA_DIR, query_fasta: Path = QUERY_FAS
 
 
 if __name__ == "__main__":
-    print(identify_bacteria())
+    identified_bacteria = identify_bacteria()
+    print(format_amr_results(identified_bacteria))
