@@ -99,7 +99,7 @@ def get_amr_results(
         )
 
     results: list[dict[str, str]] = []
-    seen: set[tuple[str, str, str, str]] = set()
+    seen: set[tuple[str, str, str]] = set()
     for row in matches.itertuples(index=False):
         antibiotic = str(row.antibiotic).strip()
         phenotype = str(row.resistant_phenotype).strip() or "Not reported"
@@ -116,7 +116,11 @@ def get_amr_results(
 
         if not antibiotic:
             continue
-        key = (antibiotic, phenotype, measurement, unit)
+        key = (
+            antibiotic.strip().casefold(),
+            phenotype.strip().casefold(),
+            measurement.strip().casefold(),
+        )
         if key in seen:
             continue
         seen.add(key)
@@ -134,10 +138,19 @@ def get_amr_results(
 def format_amr_results(bacteria_name: str, amr_table: Path = AMR_TABLE) -> str:
     results = get_amr_results(bacteria_name, amr_table)
     lines = [bacteria_name]
-    lines.extend(
-        f"{result['antibiotic']} :{result['phenotype']} ({result['measurement']})"
-        for result in results
-    )
+    seen: set[tuple[str, str, str]] = set()
+    for result in results:
+        key = (
+            str(result["antibiotic"]).strip().casefold(),
+            str(result["phenotype"]).strip().casefold(),
+            str(result["measurement"]).strip().casefold(),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        lines.append(
+            f"{result['antibiotic']} :{result['phenotype']} ({result['measurement']})"
+        )
     return "\n".join(lines)
 
 
