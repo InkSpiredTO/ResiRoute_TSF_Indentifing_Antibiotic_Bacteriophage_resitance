@@ -1,11 +1,3 @@
-<style>
-body {
-  background-color: #f2b3f2;
-}
-</style>
-
-<div bgcolor="#f2b3f2" style="background-color:#f2b3f2; padding:1rem;">
-
 # 🧬💻 ResiScan 💻🧬
 <p align="center"> 🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸</p>
 
@@ -118,5 +110,3 @@ The program uses the configured query sequence and local reference/data files, t
 - The displayed phenotype and measurement are database records, not a newly calculated probability or resistance score.
 - A missing BLAST match or missing organism AMR record is reported as an error rather than being presented as a successful result.
 - Avoid committing private credentials or local environment files. No API credentials are required by the current workflow.
-
-</div>
