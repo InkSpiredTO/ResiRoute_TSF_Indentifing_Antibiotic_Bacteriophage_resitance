@@ -2,6 +2,7 @@ import re
 import subprocess
 import tempfile
 from collections import defaultdict
+from difflib import get_close_matches
 from pathlib import Path
 
 import pandas as pd
@@ -154,6 +155,68 @@ def format_amr_results(bacteria_name: str, amr_table: Path = AMR_TABLE) -> str:
     return "\n".join(lines)
 
 
+def _normalize_antibiotic_name(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(name).lower()).strip()
+
+
+def find_antibiotic_result(
+    query: str, results: list[dict[str, str]]
+) -> tuple[list[dict[str, str]], str | None]:
+    normalized_query = _normalize_antibiotic_name(query)
+    if not normalized_query:
+        return [], None
+
+    available = {
+        _normalize_antibiotic_name(result["antibiotic"]): result["antibiotic"]
+        for result in results
+    }
+    normalized_available = list(available)
+
+    if normalized_query in available:
+        matches = [
+            result
+            for result in results
+            if _normalize_antibiotic_name(result["antibiotic"])
+            == normalized_query
+        ]
+        return matches, None
+
+    partial_matches = [
+        normalized_name
+        for normalized_name in normalized_available
+        if normalized_query in normalized_name
+        or normalized_name in normalized_query
+    ]
+    if len(partial_matches) == 1:
+        matches = [
+            result
+            for result in results
+            if _normalize_antibiotic_name(result["antibiotic"]) == partial_matches[0]
+        ]
+        return matches, None
+
+    suggestions = get_close_matches(
+        normalized_query, normalized_available, n=1, cutoff=0.55
+    )
+    suggestion = available[suggestions[0]] if suggestions else None
+    return [], suggestion
+
+
+def format_selected_amr_results(
+    query: str, results: list[dict[str, str]]
+) -> str:
+    matches, suggestion = find_antibiotic_result(query, results)
+    if matches:
+        return "\n".join(
+            f"{result['antibiotic']} :{result['phenotype']} "
+            f"({result['measurement']})"
+            for result in matches
+        )
+    if suggestion:
+        return f"No entry found try again\nDid you mean : {suggestion}"
+    return "No entry found try again"
+
+
 def identify_bacteria(fasta_dir: Path = FASTA_DIR, query_fasta: Path = QUERY_FASTA) -> str:
     if not fasta_dir.is_dir():
         raise FileNotFoundError(f"Reference directory not found: {fasta_dir}")
@@ -251,4 +314,21 @@ def identify_bacteria(fasta_dir: Path = FASTA_DIR, query_fasta: Path = QUERY_FAS
 
 if __name__ == "__main__":
     identified_bacteria = identify_bacteria()
-    print(format_amr_results(identified_bacteria))
+    print(f"Identified sequence: {identified_bacteria}")
+
+    amr_results = get_amr_results(identified_bacteria)
+    while True:
+        antibiotic_input = input(
+            "Enter antibiotic name(s), separated by commas "
+            "(press Enter to finish): "
+        ).strip()
+        if not antibiotic_input:
+            break
+
+        antibiotic_queries = [
+            query.strip()
+            for query in antibiotic_input.split(",")
+            if query.strip()
+        ]
+        for query in antibiotic_queries:
+            print(format_selected_amr_results(query, amr_results))
