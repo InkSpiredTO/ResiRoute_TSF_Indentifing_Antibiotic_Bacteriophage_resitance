@@ -10,12 +10,12 @@ body {
 <p align="center"> 🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸</p>
 
 <p align="center">
-  <a href="#how-it-works"><img alt="How it works" src="https://img.shields.io/badge/HOW%20IT%20WORKS-14213D?style=for-the-badge"></a>
-  <a href="#current-status"><img alt="Current status" src="https://img.shields.io/badge/CURRENT%20STATUS-7B2CBF?style=for-the-badge"></a>
-  <a href="#requirements"><img alt="Requirements" src="https://img.shields.io/badge/REQUIREMENTS-F2A7C6?style=for-the-badge&labelColor=14213D"></a>
-  <a href="#run"><img alt="Run" src="https://img.shields.io/badge/RUN-14213D?style=for-the-badge"></a>
-  <a href="#project-layout"><img alt="Project layout" src="https://img.shields.io/badge/PROJECT%20LAYOUT-7B2CBF?style=for-the-badge"></a>
-  <a href="#notes-and-limitations"><img alt="Notes and limitations" src="https://img.shields.io/badge/NOTES%20AND%20LIMITATIONS-F2A7C6?style=for-the-badge&labelColor=14213D"></a>
+  <a href="#how-it-works"><img alt=" ⚙️ How it works" src="https://img.shields.io/badge/HOW%20IT%20WORKS-14213D?style=for-the-badge"></a>
+  <a href="#current-status"><img alt=" 🌸 Current status" src="https://img.shields.io/badge/CURRENT%20STATUS-7B2CBF?style=for-the-badge"></a>
+  <a href="#requirements"><img alt=" ✅ Requirements" src="https://img.shields.io/badge/REQUIREMENTS-F2A7C6?style=for-the-badge&labelColor=14213D"></a>
+  <a href="#run"><img alt=" 🏁 Run" src="https://img.shields.io/badge/RUN-14213D?style=for-the-badge"></a>
+  <a href="#project-layout"><img alt=" 📋 Project layout" src="https://img.shields.io/badge/PROJECT%20LAYOUT-7B2CBF?style=for-the-badge"></a>
+  <a href="#notes-and-limitations"><img alt=" 📝 Notes and limitations" src="https://img.shields.io/badge/NOTES%20AND%20LIMITATIONS-F2A7C6?style=for-the-badge&labelColor=14213D"></a>
 </p>
 
 ### 🧬 From bacterial sequence to antibiotic-resistance profile
@@ -23,6 +23,8 @@ body {
 ResiScan compares a bacterial nucleotide sequence against a local collection of reference genomes with **BLAST**, identifies the best-matching organism, and displays the antibiotic resistance records associated with that organism in the PATRIC AMR table.
 
 > 💻 **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
+
+> 🐍 **This project was made with the Python Programming langauge**
 
 <a id="how-it-works"></a>
 ## ⚙️ How it works
@@ -101,14 +103,15 @@ The program uses the configured query sequence and local reference/data files, t
 | Path | Purpose |
 | --- | --- |
 | `main.py` | BLAST-based identification and AMR report generation |
-| `test_data/` | Example query FASTA |
+| `test_data/` | Example query FASTA (E.coli)|
 | `data/genomes/` | Reference genome FASTA files |
 | `data/PATRIC_genomes_AMR.txt` | Local PATRIC AMR records (not tracked by Git) |
+| `FASTA_FILES.txt` | Reference genome FASTA files and their bacterial genome names |
 | `fetch_patric.py` | Helper script for downloading representative reference genomes |
 | `clean_old_downloads.py` | Lists or removes genome FASTA files outside the selected reference sample |
 
 <a id="notes-and-limitations"></a>
-## 🌸 Notes and limitations
+## 📝 Notes and limitations
 
 - Results depend on which reference genomes and AMR records are available locally.
 - AMR lookup is based on organism names in the table; records for a particular strain may not necessarily describe the query strain.
