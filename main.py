@@ -213,7 +213,20 @@ def format_selected_amr_results(
             for result in matches
         )
     if suggestion:
-        return f"No entry found try again\nDid you mean : {suggestion}"
+        normalized_suggestion = _normalize_antibiotic_name(suggestion)
+        suggested_results = [
+            result
+            for result in results
+            if _normalize_antibiotic_name(result["antibiotic"])
+            == normalized_suggestion
+        ]
+        lines = [f"Did you mean : {suggestion}"]
+        lines.extend(
+            f"{result['antibiotic']} :{result['phenotype']} "
+            f"({result['measurement']})"
+            for result in suggested_results
+        )
+        return "\n".join(lines)
     return "No entry found try again"
 
 
@@ -314,7 +327,9 @@ def identify_bacteria(fasta_dir: Path = FASTA_DIR, query_fasta: Path = QUERY_FAS
 
 if __name__ == "__main__":
     identified_bacteria = identify_bacteria()
+    print("\n--------------------------")
     print(f"Identified sequence: {identified_bacteria}")
+    print("--------------------------\n")
 
     amr_results = get_amr_results(identified_bacteria)
     while True:
