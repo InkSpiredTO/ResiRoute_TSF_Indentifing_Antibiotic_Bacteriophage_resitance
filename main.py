@@ -389,16 +389,16 @@ def run_phage_mode(identified_bacteria: str) -> None:
             f"{phage_recommendations.to_string(index=False)}"
         )
 
-    while input("\nEnter m to return to the main menu: ").strip().lower() != "m":
-        print("Enter m to return to the main menu.")
+    while input("\nEnter (m) to return to the main menu: ").strip().lower() != "m":
+        print("\nEnter (m) to return to the main menu.")
 
 
 def run_antibiotic_mode(identified_bacteria: str) -> None:
     amr_results = get_amr_results(identified_bacteria)
     while True:
         antibiotic_input = input(
-            "Enter antibiotic name(s), separated by commas "
-            "(or m to return to the main menu): "
+            "\nEnter antibiotic name(s), separated by commas "
+            "\n (m) to return to the main menu\n :"
         ).strip()
         if antibiotic_input.lower() == "m" or not antibiotic_input:
             return
@@ -422,8 +422,8 @@ if __name__ == "__main__":
 
     while True:
         mode = input(
-            "Choose a mode: phage susceptibility (p), "
-            "antibiotic search (a), or quit (q): "
+            "\nChoose a mode: \n (p) phage susceptibility"
+            "\n (a) antibiotic search \n (q) quit\n :"
         ).strip().lower()
         if mode == "q":
             break
