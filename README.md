@@ -14,6 +14,8 @@
 
 ResiScan compares a bacterial nucleotide sequence against a local collection of reference genomes with **BLAST**, identifies the best-matching organism, and displays the antibiotic resistance records associated with that organism in the PATRIC AMR table.
 
+It also can use the identified organism name to find host-matching phage records in **PhageDive**. The phage feature reports database entries and metadata; it does not measure or predict phage susceptibility.
+
 > 💻 **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
 
 > 🐍 **This project was made with the Python Programming langauge**
@@ -30,11 +32,15 @@ BLAST search against local reference genomes
     ▼
 Best organism match (query coverage, then bit score)
     │
-    ▼
-Match organism name to PATRIC AMR records
+    ├──> PATRIC AMR lookup
+    │        │
+    │        ▼
+    │    Antibiotic, phenotype, and measurement report
     │
-    ▼
-Antibiotic, phenotype, and measurement report
+    └──> PhageDive host matching
+             │
+             ▼
+         Phage identity and host metadata
 ```
 
 For each reference genome, ResiScan reads its organism name from the FASTA header. It combines the reference files for a BLAST search, ranks matching organisms by covered query bases and then bit score, and uses the resulting organism name to look up antibiotic records. Repeated identical result combinations are shown once.
@@ -49,6 +55,19 @@ ampicillin :Resistant (measurement and unit)
 
 The report includes the phenotype and the recorded measurement/unit when available. Missing fields are labelled `Not reported`.
 
+### 🦠 Phage host matching
+
+In phage mode, ResiScan:
+
+1. Downloads the PhageDive CSV containing records with host-species data.
+2. Saves the dataset to `phagedive_data.csv` in the repository directory.
+3. Reads all `Host species` columns and compares each host name with the organism identified by BLAST.
+4. Displays matching records with available fields such as phage ID, name, collection number, recommended host, lifecycle type, morphotype, genus, and family.
+
+Host matching is based on normalized organism names. It supports exact names, names contained within longer host names, and matching binomial names (the first two name parts) even when strain or subtype text differs. Duplicate phage records are removed when both `ID` and `Name` are available.
+
+PhageDive entries are literature/database host matches, **not** laboratory susceptibility tests. `main.py` downloads a fresh copy whenever phage mode is selected, replacing the local dataset.
+
 <a id="current-status"></a>
 ## 🌸 Current status
 
@@ -62,6 +81,7 @@ The bacterial-identification, antibiotic-resistance lookup, and PhageDive host-m
 - Python package: `pandas`
 - Reference FASTA files under `data/genomes/`
 - PATRIC AMR tab-separated table at `data/PATRIC_genomes_AMR.txt`
+- Internet access to download the host-filtered PhageDive CSV when phage mode is used
 
 Install the Python dependency:
 
@@ -77,6 +97,8 @@ blastn -version
 ```
 
 The AMR table is a local data file and is ignored by Git; it is not included in this repository. Provide the table at the path above before running the program.
+
+PhageDive data is downloaded on demand to `phagedive_data.csv`. It is not required for antibiotic mode.
 
 <a id="run"></a>
 ## 🏁 Run
@@ -95,7 +117,7 @@ To download the PhageDive dataset without running the BLAST workflow, run:
 python fetch_phage_data.py
 ```
 
-The dataset is saved as `phagedive_data.csv` in the current directory. `main.py` downloads it automatically to the repository directory when phage mode is selected. PhageDive host matches are database records, not lab-confirmed susceptibility tests or clinical treatment recommendations.
+The dataset is saved as `phagedive_data.csv` in the current directory. `main.py` downloads it automatically to `phagedive_data.csv` in the repository directory when phage mode is selected. PhageDive host matches are database records, not lab-confirmed susceptibility tests or clinical treatment recommendations.
 
 <a id="project-layout"></a>
 ## 📋 Project layout
@@ -109,6 +131,7 @@ The dataset is saved as `phagedive_data.csv` in the current directory. `main.py`
 | `FASTA_FILES.txt` | Reference genome FASTA files and their bacterial genome names |
 | `fetch_patric.py` | Helper script for downloading representative reference genomes |
 | `fetch_phage_data.py` | Download PhageDive CSV data |
+| `phagedive_data.csv` | Downloaded PhageDive host records (generated on demand) |
 | `clean_old_downloads.py` | Lists or removes genome FASTA files outside the selected reference sample |
 
 <a id="notes-and-limitations"></a>
@@ -117,5 +140,8 @@ The dataset is saved as `phagedive_data.csv` in the current directory. `main.py`
 - Results depend on which reference genomes and AMR records are available locally.
 - AMR lookup is based on organism names in the table; records for a particular strain may not necessarily describe the query strain.
 - The displayed phenotype and measurement are database records, not a newly calculated probability or resistance score.
+- Phage mode requires internet access and a valid response from the PhageDive CSV endpoint.
+- Phage host matching is a database text-based name match; it is not evidence that a listed phage infects or clears the identified strain.
+- Duplicate phage entries are removed only by matching `ID` and `Name` fields; other variations may remain in the PhageDive output.
 - A missing BLAST match or missing organism AMR record is reported as an error rather than being presented as a successful result.
 - Avoid committing private credentials or local environment files. No API credentials are required by the current workflow.
