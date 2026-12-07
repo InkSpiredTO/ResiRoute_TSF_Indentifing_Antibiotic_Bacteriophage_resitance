@@ -1,4 +1,4 @@
-# 🧬💻 ResiScan 💻🧬
+# 🧬💻 ResiRoute 💻🧬
 <p align="center"> 🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸</p>
 
 <p align="center">
@@ -12,11 +12,11 @@
 
 ### 🧬 From bacterial sequence to antibiotic-resistance profile
 
-ResiScan compares a bacterial nucleotide sequence against a local collection of reference genomes with **BLAST**, identifies the best-matching organism, and displays the antibiotic resistance records associated with that organism in the PATRIC AMR table.
+ResiRoute compares a bacterial nucleotide sequence against a local collection of reference genomes with **BLAST**, identifies the best-matching organism, and displays the antibiotic resistance records associated with that organism in the PATRIC AMR table.
 
 It also can use the identified organism name to find host-matching phage records in **PhageDive**. The phage feature reports database entries and metadata; it does not measure or predict phage susceptibility.
 
-> 💻 **Research software:** ResiScan reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
+> 💻 **Research software:** ResiRoute reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
 
 > 🐍 **This project was made with the Python Programming langauge**
 
@@ -43,7 +43,7 @@ Best organism match (query coverage, then bit score)
          Phage identity and host metadata
 ```
 
-For each reference genome, ResiScan reads its organism name from the FASTA header. It combines the reference files for a BLAST search, ranks matching organisms by covered query bases and then bit score, and uses the resulting organism name to look up antibiotic records. Repeated identical result combinations are shown once.
+For each reference genome, ResiRoute reads its organism name from the FASTA header. It combines the reference files for a BLAST search, ranks matching organisms by covered query bases and then bit score, and uses the resulting organism name to look up antibiotic records. Repeated identical result combinations are shown once.
 
 Example output:
 
@@ -57,7 +57,7 @@ The report includes the phenotype and the recorded measurement/unit when availab
 
 ### 🦠 Phage host matching
 
-In phage mode, ResiScan:
+In phage mode, ResiRoute:
 
 1. Downloads the PhageDive CSV containing records with host-species data.
 2. Saves the dataset to `phagedive_data.csv` in the repository directory.
