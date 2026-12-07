@@ -7,11 +7,14 @@ from pathlib import Path
 
 import pandas as pd
 
+from fetch_phage_data import download_phagedive_csv
+
 
 ROOT = Path(__file__).resolve().parent
 FASTA_DIR = ROOT / "data" / "genomes"
 QUERY_FASTA = ROOT / "test_data" / "GCA_000008865.2_ASM886v2_genomic.fna"
 AMR_TABLE = ROOT / "data" / "PATRIC_genomes_AMR.txt"
+PHAGE_TABLE = ROOT / "phagedive_data.csv"
 FASTA_EXTENSIONS = {".fasta", ".fa", ".fna", ".faa", ".fas"}
 
 
@@ -153,6 +156,54 @@ def format_amr_results(bacteria_name: str, amr_table: Path = AMR_TABLE) -> str:
             f"{result['antibiotic']} :{result['phenotype']} ({result['measurement']})"
         )
     return "\n".join(lines)
+
+
+def get_phage_recommendations(
+    bacteria_name: str, phage_table: Path = PHAGE_TABLE
+) -> pd.DataFrame:
+    phage_table = Path(phage_table)
+    if not phage_table.is_file():
+        raise FileNotFoundError(f"PhageDive CSV not found: {phage_table}")
+
+    phages = pd.read_csv(
+        phage_table, skiprows=1, dtype=str, keep_default_na=False
+    )
+    host_cols = [col for col in phages.columns if "host species" in col.lower()]
+    if not host_cols:
+        raise ValueError("PhageDive CSV does not contain host species data.")
+
+    phage_cols = [
+        col
+        for col in ("ID", "Name", "Collection number")
+        if col in phages.columns
+    ]
+    if phage_cols:
+        phages[phage_cols] = phages[phage_cols].replace("", pd.NA).ffill().fillna("")
+
+    matches = pd.Series(False, index=phages.index)
+    for col in host_cols:
+        matches |= phages[col].apply(
+            lambda host: _organism_name_matches(bacteria_name, host)
+        )
+
+    recommendations = phages[matches].copy()
+    identity_cols = [col for col in ("ID", "Name") if col in recommendations.columns]
+    if identity_cols:
+        recommendations = recommendations.drop_duplicates(subset=identity_cols)
+
+    preferred_cols = [
+        "ID",
+        "Name",
+        "Collection number",
+        "Host species",
+        "Recommended host",
+        "Type cycle",
+        "Morphotype",
+        "Genus",
+        "Family",
+    ]
+    display_cols = [col for col in preferred_cols if col in recommendations.columns]
+    return recommendations[display_cols] if display_cols else recommendations
 
 
 def _normalize_antibiotic_name(name: str) -> str:
@@ -325,20 +376,32 @@ def identify_bacteria(fasta_dir: Path = FASTA_DIR, query_fasta: Path = QUERY_FAS
     return max(intervals_by_organism, key=rank)
 
 
-if __name__ == "__main__":
-    identified_bacteria = identify_bacteria()
-    print("\n--------------------------")
-    print(f"Identified sequence: {identified_bacteria}")
-    print("--------------------------\n")
+def run_phage_mode(identified_bacteria: str) -> None:
+    download_phagedive_csv(PHAGE_TABLE)
+    phage_recommendations = get_phage_recommendations(
+        identified_bacteria, PHAGE_TABLE
+    )
+    if phage_recommendations.empty:
+        print(f"No PhageDive records found for host '{identified_bacteria}'.")
+    else:
+        print(
+            "PhageDive host matches (not lab-confirmed susceptibility results):\n"
+            f"{phage_recommendations.to_string(index=False)}"
+        )
 
+    while input("\nEnter m to return to the main menu: ").strip().lower() != "m":
+        print("Enter m to return to the main menu.")
+
+
+def run_antibiotic_mode(identified_bacteria: str) -> None:
     amr_results = get_amr_results(identified_bacteria)
     while True:
         antibiotic_input = input(
             "Enter antibiotic name(s), separated by commas "
-            "(press Enter to finish): "
+            "(or m to return to the main menu): "
         ).strip()
-        if not antibiotic_input:
-            break
+        if antibiotic_input.lower() == "m" or not antibiotic_input:
+            return
 
         antibiotic_queries = [
             query.strip()
@@ -347,3 +410,26 @@ if __name__ == "__main__":
         ]
         for query in antibiotic_queries:
             print(format_selected_amr_results(query, amr_results))
+
+
+if __name__ == "__main__":
+    identified_bacteria = identify_bacteria()
+    print()
+    print("-" * (21 + len(identified_bacteria)))
+    print(f"Identified sequence: {identified_bacteria}")
+    print("-" * (21 + len(identified_bacteria)))
+    print()
+
+    while True:
+        mode = input(
+            "Choose a mode: phage susceptibility (p), "
+            "antibiotic search (a), or quit (q): "
+        ).strip().lower()
+        if mode == "q":
+            break
+        if mode == "p":
+            run_phage_mode(identified_bacteria)
+        elif mode == "a":
+            run_antibiotic_mode(identified_bacteria)
+        elif mode != "m":
+            print("Choose p, a, m, or q.")

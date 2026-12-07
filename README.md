@@ -52,7 +52,7 @@ The report includes the phenotype and the recorded measurement/unit when availab
 <a id="current-status"></a>
 ## 🌸 Current status
 
-The bacterial-identification and antibiotic-resistance lookup workflow is implemented. Despite the repository name, bacteriophage-resistance analysis is not implemented yet. The query FASTA path is currently configured in [`main.py`](main.py) as `test_data/GCA_000008865.2_ASM886v2_genomic.fna`; interactive sequence entry or a command-line input option is not implemented yet.
+The bacterial-identification, antibiotic-resistance lookup, and PhageDive host-match workflows are implemented in [`main.py`](main.py). The bacteria identified by BLAST is used to select matching phage records from the downloaded PhageDive CSV. These database matches are not clinical treatment recommendations. The query FASTA path is currently configured as `test_data/GCA_000008865.2_ASM886v2_genomic.fna`; interactive sequence entry or a command-line input option is not implemented yet.
 
 <a id="requirements"></a>
 ## ✅ Requirements
@@ -87,19 +87,28 @@ From the repository root:
 python main.py
 ```
 
-The program uses the configured query sequence and local reference/data files, then prints the identified organism and its matching AMR records.
+The program uses the configured query sequence and local reference/data files, identifies the organism, then opens a menu for PhageDive host matches or antibiotic lookup. Choose `p` for phage records or `a` for antibiotic search; enter `m` from either mode to return to the menu, or `q` to quit.
+
+To download the PhageDive dataset without running the BLAST workflow, run:
+
+```bash
+python fetch_phage_data.py
+```
+
+The dataset is saved as `phagedive_data.csv` in the current directory. `main.py` downloads it automatically to the repository directory when phage mode is selected. PhageDive host matches are database records, not lab-confirmed susceptibility tests or clinical treatment recommendations.
 
 <a id="project-layout"></a>
 ## 📋 Project layout
 
 | Path | Purpose |
 | --- | --- |
-| `main.py` | BLAST-based identification and AMR report generation |
+| `main.py` | BLAST-based identification, AMR report generation, and PhageDive host matching |
 | `test_data/` | Example query FASTA (E.coli)|
 | `data/genomes/` | Reference genome FASTA files |
 | `data/PATRIC_genomes_AMR.txt` | Local PATRIC AMR records (not tracked by Git) |
 | `FASTA_FILES.txt` | Reference genome FASTA files and their bacterial genome names |
 | `fetch_patric.py` | Helper script for downloading representative reference genomes |
+| `fetch_phage_data.py` | Download PhageDive CSV data |
 | `clean_old_downloads.py` | Lists or removes genome FASTA files outside the selected reference sample |
 
 <a id="notes-and-limitations"></a>
