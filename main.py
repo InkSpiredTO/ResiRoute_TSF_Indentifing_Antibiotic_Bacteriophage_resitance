@@ -421,6 +421,7 @@ if __name__ == "__main__":
     print("-" * (21 + len(identified_bacteria)))
     print()
 
+    #Code that enables the menu feature
     while True:
         mode = input(
             "\nChoose a mode: \n (p) phage susceptibility"
