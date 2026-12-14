@@ -1,4 +1,4 @@
-# 🧬💻 ResiRoute (mini!) 💻🧬
+# 🧬💻 ResiRoute (mini version) 💻🧬
 <p align="center"> 🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸</p>
 
 <p align="center">
@@ -16,9 +16,9 @@ ResiRoute compares a bacterial nucleotide sequence against a local collection of
 
 It also can use the identified organism name to find host-matching phage records in **PhageDive**. The phage feature reports database entries and metadata; it does not measure or predict phage susceptibility.
 
-The summary feature combines the PATRIC and PhageDive results. It lists up to 10 susceptible antibiotics with the lowest recorded numeric measurements and reports the number of unique PhageDive entries that match the identified bacterium.
+The summary feature combines the PATRIC and PhageDive results. It lists up to 10 antibiotics with the lowest recorded numeric measurements for bacteria to dispay susceptibility and reports the number of unique PhageDive entries that share the identified bacterium as a host.
 
-> 💻 **Research software:** ResiRoute reports database matches. It is not a clinical diagnostic tool and should not be used by itself to make treatment decisions.
+> ⚠️ **Disclaimer:** ResiRoute reports database matches. It is NOT a clinical diagnostic tool and should NOT be used by itself to make treatment decisions.
 
 > 🐍 **This project was made with the Python Programming langauge**
 
@@ -40,7 +40,7 @@ Best organism match (query coverage, then bit score)
     │    Antibiotic, phenotype, and measurement report
     │        │
     │        ▼
-    │    Summary: lowest susceptible measurements
+    │    Summary: Bacteria susceptible to smallest doses of given antibiotic
     │
     └──> PhageDive host matching
              │
@@ -51,19 +51,28 @@ Best organism match (query coverage, then bit score)
          Unique matching entry count
 ```
 
-For each reference genome, ResiRoute reads its organism name from the FASTA header. It combines the reference files for a BLAST search, ranks matching organisms by covered query bases and then bit score, and uses the resulting organism name to look up antibiotic records. Repeated identical result combinations are shown once.
+For each reference genome, ResiRoute reads its organism name from the FASTA header. It combines the reference files for a BLAST search, ranks matching organisms by covered query bases and then bit score, and uses the resulting organism name to look up antibiotic and bacteriophage records. Repeated identical result combinations are shown once in the outputs.
+#### 💊 Antibiotic database querying
+In antibiotic search, ResiRoute:
 
-Example output:
+1. Takes user input on the antibiotic that they desire to view the resistance statistics of
+2. Queries the PATRIC database for the bacteria suseptibility scores for the given antibiotic
+3. Displays matching records with the following fields: name, suseptibility, dosage
 
-```text
-Escherichia coli
-amikacin :Susceptible (measurement and unit)
-ampicillin :Resistant (measurement and unit)
-```
+#### 🦠 Phage host matching
 
-The report includes the phenotype and the recorded measurement/unit when available. Missing fields are labelled `Not reported`.
+In phage susceptibility, ResiRoute:
 
-### 📊 Susceptible antibiotic summary
+1. Downloads the PhageDive CSV containing records with host-species data.
+2. Saves the dataset to `phagedive_data.csv` in the repository directory.
+3. Reads all `Host species` columns and compares each host name with the organism identified by BLAST.
+4. Displays matching records with available fields such as phage ID, name, collection number, recommended host, lifecycle type, morphotype, genus, and family.
+
+Host matching is based on normalized organism names. It supports exact names, names contained within longer host names, and matching binomial names (the first two name parts) even when strain or subtype text differs. Duplicate phage records are removed when both `ID` and `Name` are available.
+
+PhageDive entries are literature/database host matches, **not** laboratory susceptibility tests. `main.py` downloads a fresh copy whenever phage mode is selected, replacing the local dataset.
+
+#### 📊 Summary Feature
 
 Choose `s` from the main menu to display the summary. ResiRoute:
 
@@ -74,19 +83,6 @@ Choose `s` from the main menu to display the summary. ResiRoute:
 5. Downloads the PhageDive CSV and reports the number of unique entries that match the identified bacterium.
 
 The summary only ranks records with a numeric measurement. Records with no numeric amount are omitted. The antibiotic ranking is a database-data summary, not a clinical recommendation or a measure of treatment effectiveness.
-
-### 🦠 Phage host matching
-
-In phage mode, ResiRoute:
-
-1. Downloads the PhageDive CSV containing records with host-species data.
-2. Saves the dataset to `phagedive_data.csv` in the repository directory.
-3. Reads all `Host species` columns and compares each host name with the organism identified by BLAST.
-4. Displays matching records with available fields such as phage ID, name, collection number, recommended host, lifecycle type, morphotype, genus, and family.
-
-Host matching is based on normalized organism names. It supports exact names, names contained within longer host names, and matching binomial names (the first two name parts) even when strain or subtype text differs. Duplicate phage records are removed when both `ID` and `Name` are available.
-
-PhageDive entries are literature/database host matches, **not** laboratory susceptibility tests. `main.py` downloads a fresh copy whenever phage mode is selected, replacing the local dataset.
 
 <a id="current-status"></a>
 ## 🌸 Current status
