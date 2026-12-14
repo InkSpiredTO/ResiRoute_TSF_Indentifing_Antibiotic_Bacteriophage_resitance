@@ -1,4 +1,4 @@
-# 🧬💻 ResiRoute 💻🧬
+# 🧬💻 ResiRoute (mini!) 💻🧬
 <p align="center"> 🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸</p>
 
 <p align="center">
