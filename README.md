@@ -16,7 +16,7 @@ ResiRoute compares a bacterial nucleotide sequence against a local collection of
 
 It also can use the identified organism name to find host-matching phage records in **PhageDive**. The phage feature reports database entries and metadata; it does not measure or predict phage susceptibility.
 
-The summary feature combines the PATRIC and PhageDive results. It lists up to 10 antibiotics with the lowest recorded numeric measurements for bacteria to dispay susceptibility and reports the number of unique PhageDive entries that share the identified bacterium as a host.
+The summary feature combines the PATRIC and PhageDive results. It lists up to 10 antibiotics with the lowest recorded numeric measurements for bacteria to display susceptibility, reports the number of unique PhageDive entries that share the identified bacterium as a host, and lists up to 10 matching phages whose `Type cycle` is `Lytic`.
 
 > ⚠️ **Disclaimer:** ResiRoute reports database matches. It is NOT a clinical diagnostic tool and should NOT be used by itself to make treatment decisions.
 
@@ -59,6 +59,7 @@ In antibiotic search, ResiRoute:
 2. Reads the PATRIC AMR records for the bacterium identified by BLAST.
 3. Matches each antibiotic name exactly or by a partial name and offers a close suggestion when no match is found.
 4. Displays matching records with the fields `antibiotic`, `phenotype`, and `measurement`.
+5. Adds a `Majority susceptible: Yes/No` line based on whether more than half of the matching entries are labeled `Susceptible` or `Suseptible`.
 
 The antibiotic search uses PATRIC AMR data, not a clinical susceptibility test. A measurement may include a sign and unit when they are available in the database.
 
@@ -66,14 +67,14 @@ The antibiotic search uses PATRIC AMR data, not a clinical susceptibility test. 
 
 In phage susceptibility, ResiRoute:
 
-1. Downloads the PhageDive CSV containing records with host-species data.
+1. Downloads the PhageDive CSV containing host-species and `Type cycle` data.
 2. Saves the dataset to `phagedive_data.csv` in the repository directory.
 3. Reads all `Host species` columns and compares each host name with the organism identified by BLAST.
-4. Displays matching records with available fields such as phage ID, name, collection number, recommended host, lifecycle type, morphotype, genus, and family.
+4. Displays matching records with available fields such as phage ID, name, collection number, recommended host, `Type cycle`, morphotype, genus, and family.
 
 Host matching is based on normalized organism names. It supports exact names, names contained within longer host names, and matching binomial names (the first two name parts) even when strain or subtype text differs. Duplicate phage records are removed when both `ID` and `Name` are available.
 
-PhageDive entries are literature/database host matches, **not** laboratory susceptibility tests. `main.py` downloads a fresh copy whenever phage mode is selected, replacing the local dataset.
+PhageDive entries are literature/database host matches, **not** laboratory susceptibility tests. `main.py` downloads a fresh copy whenever phage or summary mode is selected, replacing the local dataset.
 
 #### 📊 Summary Feature
 
@@ -83,14 +84,14 @@ Choose `s` from the main menu to display the summary. ResiRoute:
 2. Keeps records whose phenotype is `Susceptible` (including the `Suseptible` spelling used by some records).
 3. Finds a numeric measurement in each record and ranks unique antibiotics by their lowest recorded amount.
 4. Prints up to 10 antibiotics, from the lowest amount to the highest.
-5. Downloads the PhageDive CSV and reports the number of unique entries that match the identified bacterium.
+5. Downloads the PhageDive CSV, reports the number of unique entries that match the identified bacterium, and lists up to 10 matching entries whose `Type cycle` is `Lytic`.
 
-The summary only ranks records with a numeric measurement. Records with no numeric amount are omitted. The antibiotic ranking is a database-data summary, not a clinical recommendation or a measure of treatment effectiveness.
+The summary only ranks records with a numeric measurement. Records with no numeric amount are omitted. The antibiotic ranking is a database-data summary, not a clinical recommendation or a measure of treatment effectiveness. Lytic phage entries are database records and are not evidence that a listed phage infects or clears the identified strain.
 
 <a id="current-status"></a>
 ## 🌸 Current status
 
-The bacterial-identification, antibiotic-resistance lookup, susceptible-antibiotic summary, and PhageDive host-match workflows are implemented in [`main.py`](main.py). The bacteria identified by BLAST is used to select matching phage records from the downloaded PhageDive CSV. These database matches are not clinical treatment recommendations. The query FASTA path is currently configured as `test_data/GCA_000008865.2_ASM886v2_genomic.fna`; interactive sequence entry or a command-line input option is not implemented yet.
+The bacterial-identification, antibiotic-resistance lookup, susceptible-antibiotic summary, and PhageDive host-match workflows are implemented in [`main.py`](main.py). The bacteria identified by BLAST is used to select matching phage records from the downloaded PhageDive CSV. Antibiotic search reports whether a majority of matching entries are susceptible, and the summary lists matching lytic phages. These database matches are not clinical treatment recommendations. The query FASTA path is currently configured as `test_data/GCA_000008865.2_ASM886v2_genomic.fna`; interactive sequence entry or a command-line input option is not implemented yet.
 
 <a id="requirements"></a>
 ## ✅ Requirements
@@ -150,7 +151,7 @@ The dataset is saved as `phagedive_data.csv` in the current directory. `main.py`
 | `FASTA_FILES.txt` | Reference genome FASTA files and their bacterial genome names |
 | `fetch_patric.py` | Helper script for downloading representative reference genomes |
 | `fetch_phage_data.py` | Download PhageDive CSV data |
-| `phagedive_data.csv` | Downloaded PhageDive host records (generated on demand) |
+| `phagedive_data.csv` | Downloaded PhageDive host and `Type cycle` records (generated on demand) |
 | `clean_old_downloads.py` | Lists or removes genome FASTA files outside the selected reference sample |
 
 <a id="notes-and-limitations"></a>
