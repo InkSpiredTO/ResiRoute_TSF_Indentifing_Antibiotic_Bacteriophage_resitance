@@ -283,7 +283,9 @@ def format_selected_amr_results(
 
 
 def format_susceptible_summary(
-    results: list[dict[str, str]], limit: int = 10
+    results: list[dict[str, str]],
+    limit: int = 10,
+    phage_count: int | None = None,
 ) -> str:
     susceptible = []
     for result in results:
@@ -305,7 +307,13 @@ def format_susceptible_summary(
         )
 
     if not susceptible:
-        return "No susceptible antibiotic measurements found."
+        lines = ["No susceptible antibiotic measurements found."]
+        if phage_count is not None:
+            lines.append(
+                f"\n\nNumber of Bacteriophages that target the bacteria"
+                f": {phage_count}"
+            )
+        return "\n".join(lines)
 
     lowest_by_antibiotic: dict[str, tuple[float, str, str]] = {}
     for value, antibiotic, measurement in susceptible:
@@ -321,11 +329,19 @@ def format_susceptible_summary(
         lowest_by_antibiotic.values(),
         key=lambda item: (item[0], item[1].casefold()),
     )
-    lines = ["Top 10 susceptible antibiotics (lowest measured amounts):"]
+    lines = [
+        "\n\n Summary recommendation:\n"
+        "\nTop 10 choices for antibiotics:"
+    ]
     lines.extend(
         f"{index}. {antibiotic} :Susceptible ({measurement})"
         for index, (_, antibiotic, measurement) in enumerate(ranked[:limit], 1)
     )
+    if phage_count is not None:
+        lines.append(
+            f"\n\nNumber of Bacteriophages that target the bacteria"
+            f": {phage_count}"
+        )
     return "\n".join(lines)
 
 
@@ -462,7 +478,15 @@ def run_antibiotic_mode(identified_bacteria: str) -> None:
 
 def run_summary_mode(identified_bacteria: str) -> None:
     amr_results = get_amr_results(identified_bacteria)
-    print(format_susceptible_summary(amr_results))
+    download_phagedive_csv(PHAGE_TABLE)
+    phage_recommendations = get_phage_recommendations(
+        identified_bacteria, PHAGE_TABLE
+    )
+    print(
+        format_susceptible_summary(
+            amr_results, phage_count=len(phage_recommendations)
+        )
+    )
 
 
 if __name__ == "__main__":
@@ -476,9 +500,10 @@ if __name__ == "__main__":
     #Code that enables the menu feature
     while True:
         mode = input(
-            "\nChoose a mode: \n (p) phage susceptibility"
+            "\nChoose a mode: "
+            "\n (s) summary"
             "\n (a) antibiotic search"
-            "\n (s) susceptible antibiotic summary"
+            "\n (p) phage susceptibility"
             "\n (q) quit\n :"
         ).strip().lower()
         if mode == "q":
