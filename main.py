@@ -1,3 +1,4 @@
+#import all the libraries
 import re
 import subprocess
 import tempfile
@@ -17,7 +18,7 @@ AMR_TABLE = ROOT / "data" / "PATRIC_genomes_AMR.txt"
 PHAGE_TABLE = ROOT / "phagedive_data.csv"
 FASTA_EXTENSIONS = {".fasta", ".fa", ".fna", ".faa", ".fas"}
 
-
+#Read organism name from fasta header
 def _read_organism_name(fasta_path: Path) -> str:
     with fasta_path.open() as fasta:
         for line in fasta:
