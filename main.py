@@ -282,6 +282,53 @@ def format_selected_amr_results(
     return "No entry found try again"
 
 
+def format_susceptible_summary(
+    results: list[dict[str, str]], limit: int = 10
+) -> str:
+    susceptible = []
+    for result in results:
+        phenotype = str(result["phenotype"]).strip().casefold()
+        if phenotype not in {"susceptible", "suseptible"}:
+            continue
+
+        measurement = str(result["measurement"]).strip()
+        match = re.search(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)", measurement)
+        if not match:
+            continue
+
+        susceptible.append(
+            (
+                float(match.group()),
+                str(result["antibiotic"]).strip(),
+                measurement,
+            )
+        )
+
+    if not susceptible:
+        return "No susceptible antibiotic measurements found."
+
+    lowest_by_antibiotic: dict[str, tuple[float, str, str]] = {}
+    for value, antibiotic, measurement in susceptible:
+        key = antibiotic.casefold()
+        current = lowest_by_antibiotic.get(key)
+        if current is None or (value, antibiotic.casefold()) < (
+            current[0],
+            current[1].casefold(),
+        ):
+            lowest_by_antibiotic[key] = (value, antibiotic, measurement)
+
+    ranked = sorted(
+        lowest_by_antibiotic.values(),
+        key=lambda item: (item[0], item[1].casefold()),
+    )
+    lines = ["Top 10 susceptible antibiotics (lowest measured amounts):"]
+    lines.extend(
+        f"{index}. {antibiotic} :Susceptible ({measurement})"
+        for index, (_, antibiotic, measurement) in enumerate(ranked[:limit], 1)
+    )
+    return "\n".join(lines)
+
+
 def identify_bacteria(fasta_dir: Path = FASTA_DIR, query_fasta: Path = QUERY_FASTA) -> str:
     if not fasta_dir.is_dir():
         raise FileNotFoundError(f"Reference directory not found: {fasta_dir}")
@@ -413,6 +460,11 @@ def run_antibiotic_mode(identified_bacteria: str) -> None:
             print(format_selected_amr_results(query, amr_results))
 
 
+def run_summary_mode(identified_bacteria: str) -> None:
+    amr_results = get_amr_results(identified_bacteria)
+    print(format_susceptible_summary(amr_results))
+
+
 if __name__ == "__main__":
     identified_bacteria = identify_bacteria()
     print()
@@ -425,7 +477,9 @@ if __name__ == "__main__":
     while True:
         mode = input(
             "\nChoose a mode: \n (p) phage susceptibility"
-            "\n (a) antibiotic search \n (q) quit\n :"
+            "\n (a) antibiotic search"
+            "\n (s) susceptible antibiotic summary"
+            "\n (q) quit\n :"
         ).strip().lower()
         if mode == "q":
             break
@@ -433,5 +487,7 @@ if __name__ == "__main__":
             run_phage_mode(identified_bacteria)
         elif mode == "a":
             run_antibiotic_mode(identified_bacteria)
+        elif mode == "s":
+            run_summary_mode(identified_bacteria)
         elif mode != "m":
-            print("Choose p, a, m, or q.")
+            print("Choose p, a, s, or q.")
