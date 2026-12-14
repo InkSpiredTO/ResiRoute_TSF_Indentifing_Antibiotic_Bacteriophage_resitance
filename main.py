@@ -376,7 +376,7 @@ def identify_bacteria(fasta_dir: Path = FASTA_DIR, query_fasta: Path = QUERY_FAS
 
     return max(intervals_by_organism, key=rank)
 
-
+#Run phage feature to recommend phages
 def run_phage_mode(identified_bacteria: str) -> None:
     download_phagedive_csv(PHAGE_TABLE)
     phage_recommendations = get_phage_recommendations(
