@@ -55,9 +55,12 @@ For each reference genome, ResiRoute reads its organism name from the FASTA head
 #### 💊 Antibiotic database querying
 In antibiotic search, ResiRoute:
 
-1. Takes user input on the antibiotic that they desire to view the resistance statistics of
-2. Queries the PATRIC database for the bacteria suseptibility scores for the given antibiotic
-3. Displays matching records with the following fields: name, suseptibility, dosage
+1. Takes one or more antibiotic names separated by commas.
+2. Reads the PATRIC AMR records for the bacterium identified by BLAST.
+3. Matches each antibiotic name exactly or by a partial name and offers a close suggestion when no match is found.
+4. Displays matching records with the fields `antibiotic`, `phenotype`, and `measurement`.
+
+The antibiotic search uses PATRIC AMR data, not a clinical susceptibility test. A measurement may include a sign and unit when they are available in the database.
 
 #### 🦠 Phage host matching
 
