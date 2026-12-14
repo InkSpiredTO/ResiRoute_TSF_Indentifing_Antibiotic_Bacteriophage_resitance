@@ -11,7 +11,7 @@ PHAGEDIVE_CSV_URL = "https://phagedive.dsmz.de/advsearch/csv"
 
 
 def download_phagedive_csv(output_path: Union[str, Path] = CSV_PATH) -> str:
-    """Download PhageDive records with host species into a CSV file."""
+    """Download PhageDive records with host species and type cycle data."""
     params = urlencode(
         [
             ("fg[1][gc]", "AND"),
@@ -19,6 +19,11 @@ def download_phagedive_csv(output_path: Union[str, Path] = CSV_PATH) -> str:
             ("fg[1][fl][1][fo]", "contains"),
             ("fg[1][fl][1][fv]", "*"),
             ("fg[1][fl][1][fvd]", "host-host_species-6"),
+            ("fg[2][gc]", "AND"),
+            ("fg[2][fl][1][fd]", "Type cycle"),
+            ("fg[2][fl][1][fo]", "contains"),
+            ("fg[2][fl][1][fv]", "*"),
+            ("fg[2][fl][1][fvd]", "life_cycle-type_cycle-5"),
         ]
     )
     request = Request(
@@ -34,7 +39,7 @@ def download_phagedive_csv(output_path: Union[str, Path] = CSV_PATH) -> str:
     rows = csv.reader(io.StringIO(content.decode("utf-8-sig")))
     next(rows, None)
     headers = next((row for row in rows if row), [])
-    if not {"ID", "Name", "Host species"}.issubset(headers):
+    if not {"ID", "Name", "Host species", "Type cycle"}.issubset(headers):
         raise ValueError("PhageDive returned an unexpected CSV format.")
 
     path = Path(output_path)

@@ -259,11 +259,13 @@ def format_selected_amr_results(
 ) -> str:
     matches, suggestion = find_antibiotic_result(query, results)
     if matches:
-        return "\n".join(
+        lines = [
             f"{result['antibiotic']} :{result['phenotype']} "
             f"({result['measurement']})"
             for result in matches
-        )
+        ]
+        lines.append(format_majority_susceptibility(matches))
+        return "\n".join(lines)
     if suggestion:
         normalized_suggestion = _normalize_antibiotic_name(suggestion)
         suggested_results = [
@@ -278,14 +280,54 @@ def format_selected_amr_results(
             f"({result['measurement']})"
             for result in suggested_results
         )
+        lines.append(format_majority_susceptibility(suggested_results))
         return "\n".join(lines)
     return "No entry found try again"
+
+
+def format_majority_susceptibility(results: list[dict[str, str]]) -> str:
+    susceptible_count = sum(
+        str(result["phenotype"]).strip().casefold()
+        in {"susceptible", "suseptible"}
+        for result in results
+    )
+    majority_susceptible = susceptible_count > len(results) / 2
+    return f"Majority susceptible: {'Yes' if majority_susceptible else 'No'}"
+
+
+def format_lytic_phage_recommendations(
+    recommendations: pd.DataFrame, limit: int = 10
+) -> str:
+    if "Type cycle" not in recommendations.columns:
+        return "No lytic bacteriophage recommendations found."
+
+    lytic = recommendations[
+        recommendations["Type cycle"].apply(
+            lambda cycle: str(cycle).strip().casefold() == "lytic"
+        )
+    ]
+    if lytic.empty:
+        return "No lytic bacteriophage recommendations found."
+
+    names = (
+        lytic["Name"].astype(str).str.strip()
+        if "Name" in lytic.columns
+        else pd.Series([""] * len(lytic), index=lytic.index)
+    )
+    names = names[names != ""].head(limit)
+    if names.empty:
+        return "No lytic bacteriophage recommendations found."
+
+    lines = ["\n\nTop 10 choices for bacteriophages:"]
+    lines.extend(f"{index}. {name}" for index, name in enumerate(names, 1))
+    return "\n".join(lines)
 
 
 def format_susceptible_summary(
     results: list[dict[str, str]],
     limit: int = 10,
     phage_count: int | None = None,
+    phage_recommendations: pd.DataFrame | None = None,
 ) -> str:
     susceptible = []
     for result in results:
@@ -313,6 +355,8 @@ def format_susceptible_summary(
                 f"\n\nNumber of Bacteriophages that target the bacteria"
                 f": {phage_count}"
             )
+        if phage_recommendations is not None:
+            lines.append(format_lytic_phage_recommendations(phage_recommendations))
         return "\n".join(lines)
 
     lowest_by_antibiotic: dict[str, tuple[float, str, str]] = {}
@@ -342,6 +386,8 @@ def format_susceptible_summary(
             f"\n\nNumber of Bacteriophages that target the bacteria"
             f": {phage_count}"
         )
+    if phage_recommendations is not None:
+        lines.append(format_lytic_phage_recommendations(phage_recommendations))
     return "\n".join(lines)
 
 
@@ -484,7 +530,9 @@ def run_summary_mode(identified_bacteria: str) -> None:
     )
     print(
         format_susceptible_summary(
-            amr_results, phage_count=len(phage_recommendations)
+            amr_results,
+            phage_count=len(phage_recommendations),
+            phage_recommendations=phage_recommendations,
         )
     )
 
