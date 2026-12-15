@@ -1,4 +1,4 @@
-#import all the libraries
+#import libraries
 import re
 import subprocess
 import tempfile
@@ -139,7 +139,7 @@ def get_amr_results(
 
     return sorted(results, key=lambda result: result["antibiotic"].lower())
 
-
+#Give only the relevant information
 def format_amr_results(bacteria_name: str, amr_table: Path = AMR_TABLE) -> str:
     results = get_amr_results(bacteria_name, amr_table)
     lines = [bacteria_name]
