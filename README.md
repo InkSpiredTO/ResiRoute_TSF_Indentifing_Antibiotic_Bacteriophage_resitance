@@ -103,6 +103,12 @@ The bacterial-identification, antibiotic-resistance lookup, susceptible-antibiot
 - PATRIC AMR tab-separated table at `data/PATRIC_genomes_AMR.txt`
 - Internet access to download the host-filtered PhageDive CSV when phage or summary mode is used
 
+If BLAST+ is not installed, install it from the terminal:
+
+```bash
+sudo apt install ncbi-blast+
+```
+
 Install the Python dependency:
 
 ```bash
